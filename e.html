@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShopEase Support</title>
+
+<style>
+body{
+    margin:0;
+    font-family: Arial;
+    background:#f4f6f9;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+.site-header{
+    position:fixed;
+    top:10px;
+    left:20px;
+    font-size:20px;
+    font-weight:bold;
+    color:#2563eb;
+}
+
+.form-container{
+    background:white;
+    padding:30px;
+    width:420px;
+    border-radius:16px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.12);
+}
+
+input, select, textarea{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    border:1px solid #ddd;
+    border-radius:8px;
+}
+
+textarea{
+    height:90px;
+}
+
+.priority-box{
+    display:flex;
+    justify-content:space-between;
+    padding:10px;
+    background:#eff6ff;
+    border-radius:8px;
+    margin-top:10px;
+}
+
+.badge{
+    background:#2563eb;
+    color:white;
+    padding:5px 10px;
+    border-radius:20px;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    background:#2563eb;
+    color:white;
+    border:none;
+    border-radius:8px;
+    margin-top:12px;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="site-header">🛒 ShopEase</div>
+
+<div class="form-container">
+<h2>Customer Support</h2>
+
+<form onsubmit="submitForm(event)">
+
+<input type="text" name="full_name" placeholder="Full Name" required>
+<input type="email" name="email" placeholder="Email" required>
+<input type="text" name="order_number" placeholder="Order Number" required>
+
+<select name="issue_type" onchange="setPriority()">
+    <option>Late Delivery</option>
+    <option>Damaged Product</option>
+    <option>Wrong Item Received</option>
+    <option>Refund Request</option>
+    <option>Payment Issue</option>
+    <option>Other</option>
+</select>
+
+<div class="priority-box">
+    <span>Priority</span>
+    <span class="badge" id="priorityBadge">MEDIUM</span>
+</div>
+
+<textarea name="message" placeholder="Describe issue"></textarea>
+
+<button type="submit">Submit</button>
+
+</form>
+</div>
+
+<script>
+function setPriority(){
+    let issue = document.querySelector('[name="issue_type"]').value;
+    let badge = document.getElementById("priorityBadge");
+
+    let priority = "LOW";
+
+    if(issue === "Payment Issue" || issue === "Refund Request"){
+        priority = "HIGH";
+    }
+    else if(issue === "Damaged Product" || issue === "Wrong Item Received"){
+        priority = "HIGH";
+    }
+    else if(issue === "Late Delivery"){
+        priority = "MEDIUM";
+    }
+
+    badge.innerText = priority;
+}
+
+async function submitForm(e){
+    e.preventDefault();
+
+    console.log("Submit clicked ✔");
+
+    const data = {
+        full_name: document.querySelector('[name="full_name"]').value,
+        email: document.querySelector('[name="email"]').value,
+        order_number: document.querySelector('[name="order_number"]').value,
+        issue_type: document.querySelector('[name="issue_type"]').value,
+        priority: document.getElementById("priorityBadge").innerText,
+        message: document.querySelector('[name="message"]').value
+    };
+
+    try {
+        const res = await fetch("http://localhost:3000/submit", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(data)
+        });
+
+        const result = await res.json();
+        alert(result.message);
+e.target.reset();
+setPriority();
+    } catch (err) {
+        console.log("Error:", err);
+        alert("Server not running or connection failed");
+    }
+}
+
+setPriority();
+</script>
+
+</body>
+</html>
